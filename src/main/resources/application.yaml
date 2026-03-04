@@ -1,0 +1,65 @@
+server:
+  port: 8080
+swagger-ui:
+  url: "http://localhost:8080/swagger-ui/index.html"
+springdoc:
+  api-docs:
+    path: /api-docs
+spring:
+  liquibase:
+    default-schema: public
+    url: jdbc:postgresql://localhost:5432/postgres_bell
+    user: postgres
+    password: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres_bell
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: postgres
+    jpa:
+      hibernate:
+#        ddl-auto: update
+        show-sql: true
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    virtual-host: /
+    connection-timeout: 5000
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      security:
+        protocol: PLAINTEXT
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      value-deserializer-class-config: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: true
+      auto-commit-interval: 1000
+      properties:
+        spring:
+          json:
+            trusted:
+              packages: ru.bell.dto, ru.bell.entity
+      security:
+        protocol: PLAINTEXT
+    listener:
+      poll-timeout: 3000
+      type: single
+      concurrency: 3
+hibernate:
+  hbm2ddl:
+    auto: update
+#kafka или rabbitmq
+message-queue: kafka
